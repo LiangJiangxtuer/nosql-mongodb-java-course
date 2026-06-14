@@ -1,0 +1,10 @@
+target/
+.m2/
+.idea/
+*.iml
+.vscode/
+*.log
+__pycache__/
+.venv/
+dist/
+build/
