@@ -5,7 +5,7 @@ import java.util.Optional;
 
 public enum Menu {
     EXIT("0", "退出"),
-    SEED_DATA("1", "初始化样例数据"),
+    SEED_DATA("1", "初始化 10000 名学生样例数据"),
     ADD_STUDENT("2", "新增学生"),
     FIND_STUDENT("3", "按学号查询学生"),
     LIST_BY_MAJOR("4", "按专业分页查询"),

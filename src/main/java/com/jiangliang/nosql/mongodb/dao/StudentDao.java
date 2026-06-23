@@ -74,6 +74,19 @@ public class StudentDao {
             .into(new ArrayList<>());
     }
 
+    public List<Document> findDocuments(Bson filter, Bson projection, Bson sort, int skip, int limit) {
+        return students.find(filter)
+            .projection(projection)
+            .sort(sort)
+            .skip(Math.max(skip, 0))
+            .limit(Math.max(limit, 1))
+            .into(new ArrayList<>());
+    }
+
+    public long count(Bson filter) {
+        return students.countDocuments(filter);
+    }
+
     public List<String> distinctMajors() {
         return students.distinct("major", String.class).into(new ArrayList<>());
     }
@@ -87,6 +100,32 @@ public class StudentDao {
             Filters.eq("_id", id),
             Updates.combine(
                 Updates.set("contact.phone", phone),
+                Updates.currentDate("updatedAt")
+            )
+        );
+    }
+
+    public UpdateResult updateFields(String id, Document fields) {
+        List<Bson> updates = new ArrayList<>();
+        appendSet(updates, fields, "name");
+        appendSet(updates, fields, "age");
+        appendSet(updates, fields, "major");
+        appendSet(updates, fields, "className");
+        appendSet(updates, fields, "tags");
+        appendSet(updates, fields, "status");
+        appendSet(updates, fields, "points");
+        appendNestedSet(updates, fields, "phone", "contact.phone");
+        appendNestedSet(updates, fields, "city", "contact.city");
+        updates.add(Updates.currentDate("updatedAt"));
+        return students.updateOne(Filters.eq("_id", id), Updates.combine(updates));
+    }
+
+    public UpdateResult addTagAndPoints(String id, String tag, int points) {
+        return students.updateOne(
+            Filters.eq("_id", id),
+            Updates.combine(
+                Updates.addToSet("tags", tag),
+                Updates.inc("points", points),
                 Updates.currentDate("updatedAt")
             )
         );
@@ -135,6 +174,13 @@ public class StudentDao {
         return students.deleteMany(Filters.eq("className", className));
     }
 
+    public DeleteResult deleteInactiveByMajor(String major) {
+        Bson filter = Filters.and(Filters.eq("major", major), Filters.eq("status", "inactive"));
+        long count = students.countDocuments(filter);
+        System.out.println("将删除 " + count + " 条 major=" + major + " 且 status=inactive 的学生文档");
+        return students.deleteMany(filter);
+    }
+
     public void bulkWriteTeachingDemo() {
         List<WriteModel<Document>> requests = List.of(
             new InsertOneModel<>(new Document("_id", "S2026999").append("name", "临时学生")),
@@ -150,5 +196,17 @@ public class StudentDao {
             .limit(Math.max(limit, 1))
             .map(Student::fromDocument)
             .into(new ArrayList<>());
+    }
+
+    private void appendSet(List<Bson> updates, Document fields, String key) {
+        if (fields.containsKey(key)) {
+            updates.add(Updates.set(key, fields.get(key)));
+        }
+    }
+
+    private void appendNestedSet(List<Bson> updates, Document fields, String sourceKey, String targetKey) {
+        if (fields.containsKey(sourceKey)) {
+            updates.add(Updates.set(targetKey, fields.get(sourceKey)));
+        }
     }
 }

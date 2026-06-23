@@ -7,6 +7,7 @@ import com.jiangliang.nosql.mongodb.domain.Student;
 import com.jiangliang.nosql.mongodb.service.CommandService;
 import com.jiangliang.nosql.mongodb.service.IndexService;
 import com.jiangliang.nosql.mongodb.service.SampleDataSeeder;
+import com.jiangliang.nosql.mongodb.service.SampleDataOptions;
 import com.jiangliang.nosql.mongodb.service.ScoreReportService;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoDatabase;
@@ -29,7 +30,7 @@ class MongoIntegrationTest {
         try (MongoClient client = MongoClientFactory.create(config)) {
             MongoDatabase database = client.getDatabase(config.databaseName());
             database.drop();
-            new SampleDataSeeder(database).reset();
+            new SampleDataSeeder(database).reset(SampleDataOptions.smallForTest());
 
             StudentDao studentDao = new StudentDao(database);
             studentDao.insert(new Student("S_TEST", "测试学生", 19, "大数据技术", "大数据2301",

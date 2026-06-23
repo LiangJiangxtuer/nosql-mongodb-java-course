@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">MongoDB Java 教学集合关系图</title>
+  <desc id="desc">students、scores、courses、orders、logs 与 Java Driver 教学重点的关系</desc>
+  <rect width="640" height="360" fill="#ffffff"/>
+  <rect x="18" y="18" width="604" height="324" rx="8" fill="#f8fafc" stroke="#d9e1e8"/>
+  <text x="40" y="56" font-family="Microsoft YaHei, Segoe UI, Arial" font-size="22" font-weight="700" fill="#17212b">student_demo</text>
+  <text x="40" y="84" font-family="Microsoft YaHei, Segoe UI, Arial" font-size="13" fill="#5f6f7f">Java Driver / DAO / Service / Web API</text>
+
+  <g font-family="Microsoft YaHei, Segoe UI, Arial">
+    <rect x="42" y="118" width="150" height="74" rx="8" fill="#e8f4ef" stroke="#0f7b5f"/>
+    <text x="62" y="148" font-size="18" font-weight="700" fill="#0f7b5f">students</text>
+    <text x="62" y="172" font-size="12" fill="#315a4d">CRUD / Filters / Updates</text>
+
+    <rect x="246" y="118" width="150" height="74" rx="8" fill="#eef4fb" stroke="#2b67b1"/>
+    <text x="266" y="148" font-size="18" font-weight="700" fill="#2b67b1">scores</text>
+    <text x="266" y="172" font-size="12" fill="#365d8b">group / bucket / sort</text>
+
+    <rect x="450" y="118" width="150" height="74" rx="8" fill="#fff7e8" stroke="#b56a00"/>
+    <text x="470" y="148" font-size="18" font-weight="700" fill="#b56a00">courses</text>
+    <text x="470" y="172" font-size="12" fill="#7c5218">lookup / unwind</text>
+
+    <rect x="42" y="238" width="150" height="60" rx="8" fill="#ffffff" stroke="#d9e1e8"/>
+    <text x="62" y="264" font-size="16" font-weight="700" fill="#17212b">orders</text>
+    <text x="62" y="286" font-size="12" fill="#5f6f7f">嵌套数组文档</text>
+
+    <rect x="246" y="238" width="150" height="60" rx="8" fill="#ffffff" stroke="#d9e1e8"/>
+    <text x="266" y="264" font-size="16" font-weight="700" fill="#17212b">indexes</text>
+    <text x="266" y="286" font-size="12" fill="#5f6f7f">单字段 / 复合 / TTL</text>
+
+    <rect x="450" y="238" width="150" height="60" rx="8" fill="#ffffff" stroke="#d9e1e8"/>
+    <text x="470" y="264" font-size="16" font-weight="700" fill="#17212b">runCommand</text>
+    <text x="470" y="286" font-size="12" fill="#5f6f7f">dbStats / collStats</text>
+
+    <path d="M192 155 H246" stroke="#5f6f7f" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M396 155 H450" stroke="#5f6f7f" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M117 192 V238" stroke="#5f6f7f" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M321 192 V238" stroke="#5f6f7f" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M525 192 V238" stroke="#5f6f7f" stroke-width="2" marker-end="url(#arrow)"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#5f6f7f"/>
+    </marker>
+  </defs>
+</svg>

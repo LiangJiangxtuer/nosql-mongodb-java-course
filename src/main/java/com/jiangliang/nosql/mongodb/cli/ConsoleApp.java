@@ -11,6 +11,7 @@ import com.jiangliang.nosql.mongodb.service.ScoreReportService;
 import com.jiangliang.nosql.mongodb.service.StudentService;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoDatabase;
+import org.bson.Document;
 
 import java.util.Arrays;
 import java.util.List;
@@ -46,8 +47,8 @@ public class ConsoleApp {
             switch (menu) {
                 case EXIT -> running = false;
                 case SEED_DATA -> {
-                    new SampleDataSeeder(database).reset();
-                    System.out.println("样例数据已初始化。");
+                    Document summary = new SampleDataSeeder(database).reset();
+                    System.out.println("样例数据已初始化：" + summary.toJson());
                 }
                 case ADD_STUDENT -> addStudent(input, studentService);
                 case FIND_STUDENT -> studentService.findById(input.readRequired("学号："))

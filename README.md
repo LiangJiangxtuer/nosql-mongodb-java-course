@@ -14,6 +14,7 @@
 - 使用聚合管道完成课程平均分、最高分、最低分、分桶统计和关联查询。
 - 使用 `Filters`、`Updates`、`Sorts`、`Projections`、`Indexes` 等工具类构造标准写法。
 - 使用 `runCommand` 理解 Shell 命令和 Java 代码之间的对应关系。
+- 提供 Web 教学工作台，在页面上完成数据初始化、CRUD、索引、聚合和命令操作。
 - 对照 PyMongo 语法，理解不同语言访问同一个 MongoDB 数据库的共同思想。
 
 ## 二、技术栈
@@ -25,6 +26,7 @@
 | MongoDB 驱动 | `org.mongodb:mongodb-driver-sync:5.8.0` |
 | 测试框架 | JUnit 5 |
 | 日志实现 | SLF4J Simple |
+| Web 页面 | JDK 内置 `HttpServer` + 原生 HTML/CSS/JavaScript |
 | Python 对照 | PyMongo 4.10.1 |
 | 默认数据库 | `student_demo` |
 | 默认连接地址 | `mongodb://localhost:27017` |
@@ -82,11 +84,35 @@ mvn "-Dmaven.repo.local=.m2\repository" test
 mvn "-Dmaven.repo.local=.m2\repository" exec:java
 ```
 
+启动 Web 教学工作台：
+
+```powershell
+mvn "-Dmaven.repo.local=.m2\repository" exec:java `
+  "-Dexec.mainClass=com.jiangliang.nosql.mongodb.web.WebApp" `
+  "-Dweb.port=8080"
+```
+
+打开：
+
+```text
+http://localhost:8080
+```
+
+Web 页面覆盖的课堂操作：
+
+| 页面区域 | 覆盖知识点 |
+| --- | --- |
+| 数据初始化 | 默认生成 10000 名学生、30 门课程、50000 条成绩、2000 条订单、2000 条日志 |
+| 学生 CRUD | 新增、按学号查询、组合过滤、分页、排序、投影、局部更新、删除、组合更新 |
+| 索引操作 | 创建教学索引、查看索引、删除索引、`hint`、`explain` |
+| 聚合报表 | 课程均分、专业汇总、班级汇总、学生排名、课程通过率、分数分桶、学生成绩单 |
+| runCommand | `dbStats`、`buildInfo`、`collStats`、命令形式 `find` |
+
 控制台菜单提供以下功能：
 
 | 菜单 | 功能 |
 | --- | --- |
-| `1` | 初始化样例数据 |
+| `1` | 初始化 10000 名学生的课堂样例数据 |
 | `2` | 新增学生 |
 | `3` | 按学号查询学生 |
 | `4` | 按专业分页查询 |
@@ -106,7 +132,11 @@ src/main/java/com/jiangliang/nosql/mongodb
   dao         StudentDao、CourseDao、ScoreDao、LogDao
   domain      Student、Course、ScoreRecord、OrderDocument、OperationLog
   service     样例数据、索引、命令、聚合报表、查询构造器
+  web         WebApp、JDK HttpServer、API 路由、静态资源处理
   examples    按知识点拆分的课堂演示 main 方法
+
+src/main/resources/web
+  教学工作台页面、样式、前端脚本、集合关系图
 
 src/test/java/com/jiangliang/nosql/mongodb
   单元测试和本机 MongoDB 集成测试
@@ -129,6 +159,18 @@ docs
 | `scores` | 学生课程成绩、考试批次、录入时间 |
 | `orders` | 校园订单示例，用于嵌套数组文档演示 |
 | `logs` | 操作日志，用于 TTL 索引和命令写入演示 |
+
+默认大规模样例数据由 `SampleDataOptions.largeTeaching()` 控制：
+
+| 数据项 | 默认数量 |
+| --- | ---: |
+| 学生 `students` | 10000 |
+| 课程 `courses` | 30 |
+| 成绩 `scores` | 50000 |
+| 订单 `orders` | 2000 |
+| 日志 `logs` | 2000 |
+
+集成测试使用 `SampleDataOptions.smallForTest()`，避免每次测试都写入完整课堂数据。
 
 学生文档示例：
 
@@ -225,6 +267,7 @@ docs
 - `dao/StudentDao.java`
 - `service/StudentService.java`
 - `cli/ConsoleApp.java`
+- `web/TeachingApiHandler.java`
 - `examples/crud/StudentDaoExample.java`
 
 覆盖内容：
@@ -240,6 +283,7 @@ docs
 - `findOneAndUpdate`
 - `bulkWrite`
 - 查询前统计删除影响范围
+- Web API 形式的组合过滤、分页、局部更新和删除
 - 控制台项目分层：`ConsoleApp -> StudentService -> StudentDao -> MongoCollection`
 
 ### 5. 索引
@@ -247,6 +291,7 @@ docs
 相关代码：
 
 - `service/IndexService.java`
+- `web/TeachingApiHandler.java`
 - `examples/index/IndexExamples.java`
 
 覆盖内容：
@@ -256,15 +301,19 @@ docs
 - 唯一索引
 - 文本索引
 - TTL 索引
+- 成绩集合聚合索引
+- 订单集合学生编号索引
 - `listIndexes`
 - `dropIndex`
 - 查询 `hint`
+- `explain`
 
 ### 6. 聚合管道
 
 相关代码：
 
 - `service/ScoreReportService.java`
+- `web/TeachingApiHandler.java`
 - `examples/aggregation/AggregationExamples.java`
 
 覆盖内容：
@@ -287,6 +336,11 @@ docs
 - `Aggregates.lookup`
 - `Aggregates.bucket`
 - `Aggregates.bucketAuto`
+- 专业成绩汇总
+- 班级成绩汇总
+- 学生总分排名
+- 课程通过率
+- 分数段分布
 
 ### 7. Filters、Updates 和辅助工具类
 
@@ -407,6 +461,9 @@ mvn "-Dmaven.repo.local=.m2\repository" test
 
 - `StudentDocumentTest`：验证 `Student` 与 `Document` 的相互转换。
 - `StudentQueryFactoryTest`：验证 Filters 和 Updates 构造结果。
+- `SampleDataGeneratorTest`：验证 10000 名学生样例数据和关联集合按比例生成。
+- `ScoreReportPipelineTest`：验证新增聚合管道包含 `lookup`、`unwind`、`group`、`sort`、`limit` 等阶段。
+- `WebSupportTest`：验证 Web 查询参数解析、中文 URL 解码和分页参数边界。
 - `MenuTest`：验证控制台菜单解析。
 - `MongoIntegrationTest`：连接本机 MongoDB 后验证 CRUD、索引、runCommand、聚合；MongoDB 未启动时自动跳过。
 

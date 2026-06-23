@@ -11,14 +11,34 @@
 | 认证与读写关注 | `MongoSettingsExamples`, `examples.auth`, `MongoClientFactory` | MongoCredential、SCRAM、ReadConcern、ReadPreference、WriteConcern |
 | MongoDatabase | `examples.database` | getCollection、listCollectionNames、createCollection、读写配置 |
 | runCommand | `CommandService`, `examples.command` | dbStats、collStats、find、insert、update、aggregate |
-| MongoCollection 与 CRUD | `StudentDao`, `examples.collection`, `examples.crud` | insert、find、update、replace、delete、bulkWrite、分页、投影 |
-| 索引 | `IndexService`, `examples.index` | 单字段、复合、唯一、文本、TTL、listIndexes、hint |
-| 聚合管道 | `ScoreReportService`, `examples.aggregation` | match、project、group、lookup、unwind、bucket、bucketAuto |
+| MongoCollection 与 CRUD | `StudentDao`, `examples.collection`, `examples.crud`, `web.TeachingApiHandler` | insert、find、update、replace、delete、bulkWrite、分页、投影、Web 表单操作 |
+| 索引 | `IndexService`, `examples.index`, `web.TeachingApiHandler` | 单字段、复合、唯一、文本、TTL、成绩索引、订单索引、listIndexes、dropIndex、hint、explain |
+| 聚合管道 | `ScoreReportService`, `examples.aggregation`, `web.TeachingApiHandler` | match、project、group、lookup、unwind、bucket、bucketAuto、专业汇总、班级汇总、排名、通过率 |
 | Filters | `StudentQueryFactory`, `examples.filters` | eq、ne、gt、gte、lt、lte、in、and、or、exists、type、regex、text |
 | Updates 与辅助类 | `StudentQueryFactory`, `examples.updates` | set、unset、inc、mul、min、max、rename、currentDate、数组更新、Sorts、Projections |
 | Document 与对象映射 | `domain.Student`, `examples.document` | Document 构造、parse、toJson、嵌套文档、数组、Map、POJO/Document 转换 |
-| Java 项目实践 | `cli`, `dao`, `service` | 学生管理控制台、DAO 分层、成绩统计报表 |
+| Java 项目实践 | `cli`, `dao`, `service`, `web`, `resources/web` | 学生管理控制台、DAO 分层、成绩统计报表、Web 教学工作台 |
 | Python 访问 MongoDB | `python-examples` | PyMongo 连接、CRUD、索引/hint、聚合对照 |
+
+## 大规模课堂数据
+
+`SampleDataOptions.largeTeaching()` 是默认初始化规模：
+
+| 集合 | 数量 | 教学用途 |
+| --- | ---: | --- |
+| `students` | 10000 | 分页、过滤、排序、文本索引、唯一索引 |
+| `courses` | 30 | `lookup` 关联课程信息 |
+| `scores` | 50000 | 聚合统计、分桶、排名、成绩索引 |
+| `orders` | 2000 | 嵌套数组文档、学生订单索引 |
+| `logs` | 2000 | TTL 索引、命令写入日志 |
+
+Web 工作台入口：
+
+```powershell
+mvn "-Dmaven.repo.local=.m2\repository" exec:java `
+  "-Dexec.mainClass=com.jiangliang.nosql.mongodb.web.WebApp" `
+  "-Dweb.port=8080"
+```
 
 高级环境说明：
 
